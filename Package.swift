@@ -12,7 +12,15 @@ let package = Package(
         .target(name: "ScrollClickKit", dependencies: ["ScrollClickCore"]),
         .executableTarget(
             name: "ScrollClick",
-            dependencies: ["ScrollClickCore", "ScrollClickKit"]
+            dependencies: ["ScrollClickCore", "ScrollClickKit"],
+            linkerSettings: [
+                .unsafeFlags([
+                    "-Xlinker", "-sectcreate",
+                    "-Xlinker", "__TEXT",
+                    "-Xlinker", "__info_plist",
+                    "-Xlinker", "Sources/ScrollClick/Info.plist"
+                ])
+            ]
         ),
         .testTarget(name: "ScrollClickCoreTests", dependencies: ["ScrollClickCore"]),
         .testTarget(name: "ScrollClickKitTests", dependencies: ["ScrollClickKit"])
