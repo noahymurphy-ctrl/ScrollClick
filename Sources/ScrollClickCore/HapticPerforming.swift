@@ -1,3 +1,3 @@
 public protocol HapticPerforming: AnyObject {
-    func performHaptic()
+    func performHaptic(pattern: HapticPattern, intensity: HapticIntensity)
 }

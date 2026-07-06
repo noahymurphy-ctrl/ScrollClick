@@ -33,6 +33,22 @@ public struct MenuBarView: View {
                 Text("Volume")
                 Slider(value: $appState.volume, in: 0...1)
             }
+
+            Divider()
+
+            Picker("Haptic Pattern", selection: $appState.hapticPattern) {
+                ForEach(HapticPattern.allCases) { pattern in
+                    Text(pattern.displayName).tag(pattern)
+                }
+            }
+            .pickerStyle(.menu)
+
+            Picker("Haptic Intensity", selection: $appState.hapticIntensity) {
+                ForEach(HapticIntensity.allCases) { intensity in
+                    Text(intensity.displayName).tag(intensity)
+                }
+            }
+            .pickerStyle(.menu)
         }
         .padding()
         .frame(width: 240)

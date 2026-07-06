@@ -6,6 +6,8 @@ public final class AppState: ObservableObject {
         static let voice = "ScrollClick.voice"
         static let volume = "ScrollClick.volume"
         static let enabled = "ScrollClick.enabled"
+        static let hapticPattern = "ScrollClick.hapticPattern"
+        static let hapticIntensity = "ScrollClick.hapticIntensity"
     }
 
     private let defaults: UserDefaults
@@ -18,6 +20,12 @@ public final class AppState: ObservableObject {
     }
     @Published public var enabled: Bool {
         didSet { defaults.set(enabled, forKey: Keys.enabled) }
+    }
+    @Published public var hapticPattern: HapticPattern {
+        didSet { defaults.set(hapticPattern.rawValue, forKey: Keys.hapticPattern) }
+    }
+    @Published public var hapticIntensity: HapticIntensity {
+        didSet { defaults.set(hapticIntensity.rawValue, forKey: Keys.hapticIntensity) }
     }
 
     public init(defaults: UserDefaults = .standard) {
@@ -39,6 +47,19 @@ public final class AppState: ObservableObject {
             enabled = defaults.bool(forKey: Keys.enabled)
         } else {
             enabled = true
+        }
+
+        if let rawPattern = defaults.string(forKey: Keys.hapticPattern), let storedPattern = HapticPattern(rawValue: rawPattern) {
+            hapticPattern = storedPattern
+        } else {
+            hapticPattern = .generic
+        }
+
+        if defaults.object(forKey: Keys.hapticIntensity) != nil {
+            let rawIntensity = defaults.integer(forKey: Keys.hapticIntensity)
+            hapticIntensity = HapticIntensity(rawValue: rawIntensity) ?? .medium
+        } else {
+            hapticIntensity = .medium
         }
     }
 }

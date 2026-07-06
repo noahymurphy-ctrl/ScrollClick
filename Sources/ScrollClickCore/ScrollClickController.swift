@@ -25,7 +25,7 @@ public final class ScrollClickController {
         let crossings = tracker.addScrollDelta(delta, at: timestamp)
         guard crossings > 0 else { return }
         for _ in 0..<crossings {
-            hapticPerformer.performHaptic()
+            hapticPerformer.performHaptic(pattern: appState.hapticPattern, intensity: appState.hapticIntensity)
             soundPlayer.play(voice: appState.voice, volume: appState.volume)
         }
     }

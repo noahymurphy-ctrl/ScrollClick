@@ -21,6 +21,17 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(state.voice, .nok)
         XCTAssertEqual(state.volume, 0.7)
         XCTAssertTrue(state.enabled)
+        XCTAssertEqual(state.hapticPattern, .generic)
+        XCTAssertEqual(state.hapticIntensity, .medium)
+    }
+
+    func test_settingHapticPatternAndIntensity_persistsAcrossInstances() {
+        let state = AppState(defaults: defaults)
+        state.hapticPattern = .alignment
+        state.hapticIntensity = .strong
+        let reloaded = AppState(defaults: defaults)
+        XCTAssertEqual(reloaded.hapticPattern, .alignment)
+        XCTAssertEqual(reloaded.hapticIntensity, .strong)
     }
 
     func test_settingVoice_persistsAcrossInstances() {

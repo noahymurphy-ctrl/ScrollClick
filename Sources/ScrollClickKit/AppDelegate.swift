@@ -21,7 +21,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.title = "🖱️"
+        let icon = NSImage(systemSymbolName: "computermouse", accessibilityDescription: "ScrollClick")
+        icon?.isTemplate = true
+        item.button?.image = icon
         item.button?.action = #selector(togglePopover)
         item.button?.target = self
         statusItem = item
