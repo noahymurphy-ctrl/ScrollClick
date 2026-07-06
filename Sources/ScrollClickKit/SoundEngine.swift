@@ -19,7 +19,7 @@ public final class SoundEngine: SoundPlaying {
     public func play(voice: Voice, volume: Float) {
         guard let buffer = buffers[voice] else { return }
         player.volume = AudioMath.clampVolume(volume)
-        player.scheduleBuffer(buffer, at: nil, options: .interrupts)
+        player.scheduleBuffer(buffer, at: nil, options: [])
         if !player.isPlaying {
             player.play()
         }

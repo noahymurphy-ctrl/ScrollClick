@@ -28,13 +28,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let popover = NSPopover()
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(
-            rootView: MenuBarView(
-                appState: appState,
-                permissionState: PermissionEvaluator.evaluate(using: accessibilityChecker),
-                onRequestPermission: { [weak self] in self?.openAccessibilitySettings() }
-            )
-        )
         self.popover = popover
 
         scrollMonitor.start()
@@ -45,6 +38,13 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         if popover.isShown {
             popover.performClose(nil)
         } else {
+            popover.contentViewController = NSHostingController(
+                rootView: MenuBarView(
+                    appState: appState,
+                    permissionState: PermissionEvaluator.evaluate(using: accessibilityChecker),
+                    onRequestPermission: { [weak self] in self?.openAccessibilitySettings() }
+                )
+            )
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
     }

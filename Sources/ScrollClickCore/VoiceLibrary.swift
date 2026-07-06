@@ -10,19 +10,21 @@ struct VoiceParameters {
 public enum VoiceLibrary {
     public static let sampleRate: Double = 44_100
 
-    private static let parameters: [Voice: VoiceParameters] = [
-        .nok: VoiceParameters(baseFrequency: 900, noiseMix: 0.2, decaySeconds: 0.02, filterCutoff: 4000),
-        .vyl: VoiceParameters(baseFrequency: 500, noiseMix: 0.5, decaySeconds: 0.04, filterCutoff: 2500),
-        .glu: VoiceParameters(baseFrequency: 300, noiseMix: 0.6, decaySeconds: 0.06, filterCutoff: 1200),
-        .dib: VoiceParameters(baseFrequency: 1200, noiseMix: 0.1, decaySeconds: 0.015, filterCutoff: 6000),
-        .plo: VoiceParameters(baseFrequency: 220, noiseMix: 0.3, decaySeconds: 0.05, filterCutoff: 900),
-        .tok: VoiceParameters(baseFrequency: 700, noiseMix: 0.15, decaySeconds: 0.03, filterCutoff: 3000),
-        .rub: VoiceParameters(baseFrequency: 400, noiseMix: 0.7, decaySeconds: 0.045, filterCutoff: 1800),
-    ]
+    private static func parameters(for voice: Voice) -> VoiceParameters {
+        switch voice {
+        case .nok: return VoiceParameters(baseFrequency: 900, noiseMix: 0.2, decaySeconds: 0.02, filterCutoff: 4000)
+        case .vyl: return VoiceParameters(baseFrequency: 500, noiseMix: 0.5, decaySeconds: 0.04, filterCutoff: 2500)
+        case .glu: return VoiceParameters(baseFrequency: 300, noiseMix: 0.6, decaySeconds: 0.06, filterCutoff: 1200)
+        case .dib: return VoiceParameters(baseFrequency: 1200, noiseMix: 0.1, decaySeconds: 0.015, filterCutoff: 6000)
+        case .plo: return VoiceParameters(baseFrequency: 220, noiseMix: 0.3, decaySeconds: 0.05, filterCutoff: 900)
+        case .tok: return VoiceParameters(baseFrequency: 700, noiseMix: 0.15, decaySeconds: 0.03, filterCutoff: 3000)
+        case .rub: return VoiceParameters(baseFrequency: 400, noiseMix: 0.7, decaySeconds: 0.045, filterCutoff: 1800)
+        }
+    }
 
     /// Synthesizes a short click: a tone/filtered-noise mix shaped by an exponential decay envelope.
     public static func makeBuffer(for voice: Voice) -> AVAudioPCMBuffer {
-        let params = parameters[voice]!
+        let params = parameters(for: voice)
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         let frameCount = AVAudioFrameCount(params.decaySeconds * 4 * sampleRate)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: max(frameCount, 1))!
