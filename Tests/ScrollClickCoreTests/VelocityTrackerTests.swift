@@ -15,21 +15,24 @@ final class VelocityTrackerTests: XCTestCase {
     }
 
     func test_fastLargeDelta_producesFewerCrossingsPerDistanceThanSlowDelta() {
-        // Slow: 8 points delivered as 8 separate 1-point deltas, one full second apart each
-        // (velocity ~= 1/second each step keeps detentDistance near base).
+        // Slow: 40 total points delivered as 20 x 2.0-point deltas, 1 second apart each.
+        // Velocity stays low (~2 pts/sec) so detentDistance stays near base (~8.05), yielding 4 crossings.
         var slowTracker = VelocityTracker(baseDetentDistance: 8.0, maxDetentDistance: 32.0, velocityScale: 40.0)
         var slowCrossings = 0
-        for i in 0..<8 {
-            slowCrossings += slowTracker.addScrollDelta(1.0, at: Double(i))
+        for i in 0..<20 {
+            slowCrossings += slowTracker.addScrollDelta(2.0, at: Double(i))
         }
 
-        // Fast: same total distance (8 points) delivered as one big delta in a tiny time window,
-        // right after an initial event establishes a timestamp baseline.
+        // Fast: same total distance (40 points) delivered in one big delta immediately after
+        // an initial event establishes a timestamp baseline. Velocity is huge, so detentDistance
+        // saturates at maxDetentDistance (32.0), yielding only 1 crossing.
         var fastTracker = VelocityTracker(baseDetentDistance: 8.0, maxDetentDistance: 32.0, velocityScale: 40.0)
         _ = fastTracker.addScrollDelta(0.0001, at: 0.0)
-        let fastCrossings = fastTracker.addScrollDelta(8.0, at: 0.001)
+        let fastCrossings = fastTracker.addScrollDelta(40.0, at: 0.001)
 
-        XCTAssertGreaterThanOrEqual(slowCrossings, fastCrossings)
+        XCTAssertEqual(slowCrossings, 4)
+        XCTAssertEqual(fastCrossings, 1)
+        XCTAssertGreaterThan(slowCrossings, fastCrossings)
     }
 
     func test_reset_clearsAccumulatedDistanceAndVelocityHistory() {
