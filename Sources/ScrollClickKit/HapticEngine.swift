@@ -7,8 +7,15 @@ public final class HapticEngine: HapticPerforming {
     public func performHaptic(pattern: HapticPattern, intensity: Int) {
         let systemPattern = pattern.systemPattern
         let pulseCount = HapticIntensity.clamp(intensity)
-        for _ in 0..<pulseCount {
-            NSHapticFeedbackManager.defaultPerformer.perform(systemPattern, performanceTime: .now)
+
+        NSHapticFeedbackManager.defaultPerformer.perform(systemPattern, performanceTime: .now)
+        guard pulseCount > 1 else { return }
+
+        for i in 1..<pulseCount {
+            let delay = Double(i) * HapticIntensity.pulseInterval
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                NSHapticFeedbackManager.defaultPerformer.perform(systemPattern, performanceTime: .now)
+            }
         }
     }
 }

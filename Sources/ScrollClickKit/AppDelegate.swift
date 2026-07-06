@@ -42,7 +42,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
                 rootView: MenuBarView(
                     appState: appState,
                     permissionState: PermissionEvaluator.evaluate(using: accessibilityChecker),
-                    onRequestPermission: { [weak self] in self?.openAccessibilitySettings() }
+                    onRequestPermission: { [weak self] in self?.openAccessibilitySettings() },
+                    onTestHaptic: { [weak self] in self?.testHaptic() }
                 )
             )
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
@@ -52,5 +53,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private func openAccessibilitySettings() {
         let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
         NSWorkspace.shared.open(url)
+    }
+
+    private func testHaptic() {
+        hapticEngine.performHaptic(pattern: appState.hapticPattern, intensity: appState.hapticIntensity)
     }
 }
