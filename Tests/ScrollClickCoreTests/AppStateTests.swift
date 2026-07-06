@@ -18,35 +18,30 @@ final class AppStateTests: XCTestCase {
 
     func test_defaults_whenNothingStored() {
         let state = AppState(defaults: defaults)
-        XCTAssertEqual(state.voice, .nok)
-        XCTAssertEqual(state.volume, 0.7)
         XCTAssertTrue(state.enabled)
         XCTAssertEqual(state.hapticPattern, .generic)
-        XCTAssertEqual(state.hapticIntensity, .medium)
+        XCTAssertEqual(state.hapticIntensity, HapticIntensity.default)
+    }
+
+    func test_settingEnabled_persistsAcrossInstances() {
+        let state = AppState(defaults: defaults)
+        state.enabled = false
+        let reloaded = AppState(defaults: defaults)
+        XCTAssertFalse(reloaded.enabled)
     }
 
     func test_settingHapticPatternAndIntensity_persistsAcrossInstances() {
         let state = AppState(defaults: defaults)
         state.hapticPattern = .alignment
-        state.hapticIntensity = .strong
+        state.hapticIntensity = 9
         let reloaded = AppState(defaults: defaults)
         XCTAssertEqual(reloaded.hapticPattern, .alignment)
-        XCTAssertEqual(reloaded.hapticIntensity, .strong)
+        XCTAssertEqual(reloaded.hapticIntensity, 9)
     }
 
-    func test_settingVoice_persistsAcrossInstances() {
+    func test_loadingOutOfRangeStoredIntensity_isClampedIntoRange() {
+        defaults.set(999, forKey: "ScrollClick.hapticIntensity")
         let state = AppState(defaults: defaults)
-        state.voice = .rub
-        let reloaded = AppState(defaults: defaults)
-        XCTAssertEqual(reloaded.voice, .rub)
-    }
-
-    func test_settingVolumeAndEnabled_persistsAcrossInstances() {
-        let state = AppState(defaults: defaults)
-        state.volume = 0.33
-        state.enabled = false
-        let reloaded = AppState(defaults: defaults)
-        XCTAssertEqual(reloaded.volume, 0.33)
-        XCTAssertFalse(reloaded.enabled)
+        XCTAssertEqual(state.hapticIntensity, HapticIntensity.range.upperBound)
     }
 }

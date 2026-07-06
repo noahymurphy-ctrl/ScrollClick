@@ -4,9 +4,10 @@ import ScrollClickCore
 public final class HapticEngine: HapticPerforming {
     public init() {}
 
-    public func performHaptic(pattern: HapticPattern, intensity: HapticIntensity) {
+    public func performHaptic(pattern: HapticPattern, intensity: Int) {
         let systemPattern = pattern.systemPattern
-        for _ in 0..<intensity.pulseCount {
+        let pulseCount = HapticIntensity.clamp(intensity)
+        for _ in 0..<pulseCount {
             NSHapticFeedbackManager.defaultPerformer.perform(systemPattern, performanceTime: .now)
         }
     }

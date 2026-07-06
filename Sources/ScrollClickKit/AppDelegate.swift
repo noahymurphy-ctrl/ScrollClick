@@ -6,10 +6,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private let appState = AppState()
     private let accessibilityChecker = AccessibilityChecker()
     private lazy var hapticEngine = HapticEngine()
-    private lazy var soundEngine = SoundEngine()
     private lazy var controller = ScrollClickController(
         hapticPerformer: hapticEngine,
-        soundPlayer: soundEngine,
         appState: appState
     )
     private lazy var scrollMonitor = ScrollMonitor { [weak self] delta, timestamp in

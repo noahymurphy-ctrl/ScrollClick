@@ -12,23 +12,12 @@ public enum HapticPattern: String, CaseIterable, Codable, Identifiable {
     }
 }
 
-public enum HapticIntensity: Int, CaseIterable, Codable, Identifiable {
-    case light = 1
-    case medium = 2
-    case strong = 3
+public enum HapticIntensity {
+    public static let range: ClosedRange<Int> = 1...10
+    public static let `default`: Int = 3
 
-    public var id: Int { rawValue }
-
-    public var displayName: String {
-        switch self {
-        case .light: return "Light"
-        case .medium: return "Medium"
-        case .strong: return "Strong"
-        }
+    /// Clamps a raw intensity value into the supported 1...10 range.
+    public static func clamp(_ value: Int) -> Int {
+        min(range.upperBound, max(range.lowerBound, value))
     }
-
-    /// Number of system haptic pulses fired back-to-back per detent crossing.
-    /// The public haptic API has no intensity control, so a stronger feel is
-    /// simulated by repeating the pulse rather than scaling its strength.
-    public var pulseCount: Int { rawValue }
 }

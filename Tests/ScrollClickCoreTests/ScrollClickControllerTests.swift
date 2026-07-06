@@ -4,17 +4,12 @@ import XCTest
 private final class SpyHapticPerformer: HapticPerforming {
     private(set) var performCount = 0
     private(set) var lastPattern: HapticPattern?
-    private(set) var lastIntensity: HapticIntensity?
-    func performHaptic(pattern: HapticPattern, intensity: HapticIntensity) {
+    private(set) var lastIntensity: Int?
+    func performHaptic(pattern: HapticPattern, intensity: Int) {
         performCount += 1
         lastPattern = pattern
         lastIntensity = intensity
     }
-}
-
-private final class SpySoundPlayer: SoundPlaying {
-    private(set) var playedVoices: [Voice] = []
-    func play(voice: Voice, volume: Float) { playedVoices.append(voice) }
 }
 
 final class ScrollClickControllerTests: XCTestCase {
@@ -32,14 +27,12 @@ final class ScrollClickControllerTests: XCTestCase {
         super.tearDown()
     }
 
-    func test_enabledState_firesOneHapticAndOneSoundPerCrossing() {
+    func test_enabledState_firesOneHapticPerCrossing() {
         let haptic = SpyHapticPerformer()
-        let sound = SpySoundPlayer()
-        let appState = AppState(defaults: defaults) // enabled = true by default, voice = .nok
+        let appState = AppState(defaults: defaults) // enabled = true by default
         let controller = ScrollClickController(
             tracker: VelocityTracker(baseDetentDistance: 8.0, maxDetentDistance: 32.0, velocityScale: 40.0),
             hapticPerformer: haptic,
-            soundPlayer: sound,
             appState: appState
         )
 
@@ -47,55 +40,47 @@ final class ScrollClickControllerTests: XCTestCase {
 
         XCTAssertEqual(haptic.performCount, 1)
         XCTAssertEqual(haptic.lastPattern, .generic) // AppState default
-        XCTAssertEqual(haptic.lastIntensity, .medium) // AppState default
-        XCTAssertEqual(sound.playedVoices, [.nok])
+        XCTAssertEqual(haptic.lastIntensity, HapticIntensity.default)
     }
 
     func test_customHapticPatternAndIntensity_arePassedToPerformer() {
         let haptic = SpyHapticPerformer()
-        let sound = SpySoundPlayer()
         let appState = AppState(defaults: defaults)
         appState.hapticPattern = .levelChange
-        appState.hapticIntensity = .strong
+        appState.hapticIntensity = 9
         let controller = ScrollClickController(
             tracker: VelocityTracker(baseDetentDistance: 8.0, maxDetentDistance: 32.0, velocityScale: 40.0),
             hapticPerformer: haptic,
-            soundPlayer: sound,
             appState: appState
         )
 
         controller.handleScrollDelta(8.0, at: 0.0)
 
         XCTAssertEqual(haptic.lastPattern, .levelChange)
-        XCTAssertEqual(haptic.lastIntensity, .strong)
+        XCTAssertEqual(haptic.lastIntensity, 9)
     }
 
     func test_disabledState_firesNothing() {
         let haptic = SpyHapticPerformer()
-        let sound = SpySoundPlayer()
         let appState = AppState(defaults: defaults)
         appState.enabled = false
         let controller = ScrollClickController(
             tracker: VelocityTracker(baseDetentDistance: 8.0, maxDetentDistance: 32.0, velocityScale: 40.0),
             hapticPerformer: haptic,
-            soundPlayer: sound,
             appState: appState
         )
 
         controller.handleScrollDelta(8.0, at: 0.0)
 
         XCTAssertEqual(haptic.performCount, 0)
-        XCTAssertTrue(sound.playedVoices.isEmpty)
     }
 
     func test_multipleCrossingsInOneDelta_firesOncePerCrossing() {
         let haptic = SpyHapticPerformer()
-        let sound = SpySoundPlayer()
         let appState = AppState(defaults: defaults)
         let controller = ScrollClickController(
             tracker: VelocityTracker(baseDetentDistance: 8.0, maxDetentDistance: 32.0, velocityScale: 40.0),
             hapticPerformer: haptic,
-            soundPlayer: sound,
             appState: appState
         )
 
@@ -106,6 +91,5 @@ final class ScrollClickControllerTests: XCTestCase {
         controller.handleScrollDelta(100.0, at: 0.001)
 
         XCTAssertEqual(haptic.performCount, 3)
-        XCTAssertEqual(sound.playedVoices.count, 3)
     }
 }

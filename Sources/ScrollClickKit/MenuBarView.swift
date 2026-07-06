@@ -22,20 +22,6 @@ public struct MenuBarView: View {
 
             Toggle("Enabled", isOn: $appState.enabled)
 
-            Picker("Voice", selection: $appState.voice) {
-                ForEach(Voice.allCases) { voice in
-                    Text(voice.displayName).tag(voice)
-                }
-            }
-            .pickerStyle(.menu)
-
-            HStack {
-                Text("Volume")
-                Slider(value: $appState.volume, in: 0...1)
-            }
-
-            Divider()
-
             Picker("Haptic Pattern", selection: $appState.hapticPattern) {
                 ForEach(HapticPattern.allCases) { pattern in
                     Text(pattern.displayName).tag(pattern)
@@ -43,12 +29,17 @@ public struct MenuBarView: View {
             }
             .pickerStyle(.menu)
 
-            Picker("Haptic Intensity", selection: $appState.hapticIntensity) {
-                ForEach(HapticIntensity.allCases) { intensity in
-                    Text(intensity.displayName).tag(intensity)
-                }
+            HStack {
+                Text("Intensity: \(appState.hapticIntensity)")
+                Slider(
+                    value: Binding(
+                        get: { Double(appState.hapticIntensity) },
+                        set: { appState.hapticIntensity = Int($0.rounded()) }
+                    ),
+                    in: Double(HapticIntensity.range.lowerBound)...Double(HapticIntensity.range.upperBound),
+                    step: 1
+                )
             }
-            .pickerStyle(.menu)
         }
         .padding()
         .frame(width: 240)
