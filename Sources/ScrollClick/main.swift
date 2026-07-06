@@ -1,0 +1,1 @@
+print("ScrollClick scaffold OK")
